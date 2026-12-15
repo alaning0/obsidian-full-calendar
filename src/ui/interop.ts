@@ -114,6 +114,21 @@ const combineDateTimeStrings = (date: string, time: string): string | null => {
     });
 };
 
+export function newTimedEvent(date?: string, now = DateTime.now()) {
+    const start = date
+        ? DateTime.fromISO(date).set({ hour: now.hour, minute: now.minute })
+        : now.startOf("minute");
+    const end = start.plus({ hours: 1 });
+    return {
+        type: "single" as const,
+        allDay: false as const,
+        date: start.toISODate(),
+        endDate: start.hasSame(end, "day") ? undefined : end.toISODate(),
+        startTime: getTime(start.toJSDate()),
+        endTime: getTime(end.toJSDate()),
+    };
+}
+
 const DAYS = "UMTWRFS";
 
 export function dateEndpointsToFrontmatter(

@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { CalendarInfo, OFCEvent } from "../../types";
+import { newTimedEvent } from "../interop";
 
 function makeChangeListener<T>(
     setState: React.Dispatch<React.SetStateAction<T>>,
@@ -83,6 +84,7 @@ interface EditEventProps {
         type: CalendarInfo["type"];
     }[];
     defaultCalendarIndex: number;
+    isCreating?: boolean;
     initialEvent?: Partial<OFCEvent>;
     open?: () => Promise<void>;
     deleteEvent?: () => Promise<void>;
@@ -90,6 +92,7 @@ interface EditEventProps {
 
 export const EditEvent = ({
     initialEvent,
+    isCreating = false,
     submit,
     open,
     deleteEvent,
@@ -306,7 +309,23 @@ export const EditEvent = ({
                     <input
                         id="allDay"
                         checked={allDay}
-                        onChange={(e) => setAllDay(e.target.checked)}
+                        onChange={(e) => {
+                            const checked = e.target.checked;
+                            if (
+                                isCreating &&
+                                !checked &&
+                                !startTime &&
+                                !endTime
+                            ) {
+                                const defaults = newTimedEvent(date);
+                                setStartTime(defaults.startTime);
+                                setEndTime(defaults.endTime);
+                                if (!endDate && defaults.endDate) {
+                                    setEndDate(defaults.endDate);
+                                }
+                            }
+                            setAllDay(checked);
+                        }}
                         type="checkbox"
                     />
                 </p>

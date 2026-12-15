@@ -1,5 +1,34 @@
-import { toEventInput, dateEndpointsToFrontmatter } from "./interop";
+import { DateTime } from "luxon";
+import {
+    toEventInput,
+    dateEndpointsToFrontmatter,
+    newTimedEvent,
+} from "./interop";
 import { OFCEvent } from "../types";
+
+describe("newTimedEvent", () => {
+    it("starts at the current local minute and lasts an hour", () => {
+        const now = DateTime.local(2026, 12, 15, 10, 29, 48, 93);
+        expect(newTimedEvent(undefined, now)).toEqual({
+            type: "single",
+            allDay: false,
+            date: "2026-12-15",
+            startTime: "10:29",
+            endTime: "11:29",
+            endDate: undefined,
+        });
+    });
+
+    it("keeps the selected date and rolls the end past midnight", () => {
+        const now = DateTime.local(2026, 12, 15, 23, 48, 22);
+        expect(newTimedEvent("2026-12-31", now)).toMatchObject({
+            date: "2026-12-31",
+            startTime: "23:48",
+            endTime: "00:48",
+            endDate: "2027-01-01",
+        });
+    });
+});
 
 describe("all-day endDate inclusive↔exclusive", () => {
     it("toEventInput adds one day for FullCalendar exclusive end", () => {

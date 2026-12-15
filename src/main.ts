@@ -6,7 +6,7 @@ import {
     applyTodayBackground,
 } from "./ui/view";
 import { renderCalendar } from "./ui/calendar";
-import { toEventInput } from "./ui/interop";
+import { newTimedEvent, toEventInput } from "./ui/interop";
 import {
     DEFAULT_SETTINGS,
     FullCalendarSettings,
@@ -135,7 +135,7 @@ export default class FullCalendarPlugin extends Plugin {
             id: "full-calendar-new-event",
             name: "New Event",
             callback: () => {
-                launchCreateModal(this, {});
+                launchCreateModal(this, newTimedEvent());
             },
         });
 

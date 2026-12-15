@@ -25,6 +25,7 @@ export function launchCreateModal(
         async (closeModal) =>
             React.createElement(EditEvent, {
                 initialEvent: partialEvent,
+                isCreating: true,
                 calendars,
                 defaultCalendarIndex: 0,
                 submit: async (data, calendarIndex) => {
